@@ -1,7 +1,6 @@
 // Offline support: the newest version when online, the saved copy when offline or on a very slow connection.
 // Cache names start with "ccna-" because all the apps on this web address share one cache storage.
-const SHELL = 'ccna-shell-v3';
-const FONTS = 'ccna-fonts-v2';
+const SHELL = 'ccna-shell-v4';
 const FILES = ['./', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
@@ -10,7 +9,7 @@ self.addEventListener('install', (e) => {
 
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
-    for (const k of await caches.keys()) if (k.startsWith('ccna-') && k !== SHELL && k !== FONTS) await caches.delete(k);
+    for (const k of await caches.keys()) if (k.startsWith('ccna-') && k !== SHELL) await caches.delete(k);
     await self.clients.claim();
   })());
 });
@@ -19,16 +18,6 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (/^fonts\.(googleapis|gstatic)\.com$/.test(url.host)) {
-    e.respondWith(caches.open(FONTS).then(async (c) => {
-      const hit = await c.match(req.url);
-      if (hit) return hit;
-      const res = await fetch(req);
-      if (res.ok || res.type === 'opaque') c.put(req.url, res.clone());
-      return res;
-    }));
-    return;
-  }
   if (url.origin !== location.origin) return;
   e.respondWith(caches.open(SHELL).then(async (c) => {
     const key = req.mode === 'navigate' ? './' : req;
