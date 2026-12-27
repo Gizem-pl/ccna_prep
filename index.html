@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CCNA coach</title>
+<meta name="claude:search" content="A day-by-day study coach for the Cisco CCNA 200-301 exam. Tick off timed tasks, run a 25-minute focus timer, rate topics, log practice-exam mistakes and scores, and ask a built-in mentor that can change the plan. The 24 study days are drawn as the ports of a network switch on a light blue band, and each port lights up when its day is done. Also: study planner, revision tracker, exam countdown, checklist.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1417);--ink:light-dark(#0c1a20,#e9f2f5);--soft:light-dark(#4a5a62,#a3b4bc);--line:light-dark(#d5dde0,#2b383e);--band:light-dark(#8fd3ee,#0d4358);--panel:light-dark(#eef7fa,#172126);--acc:light-dark(#c4005c,#ff77b0);--on:light-dark(#fff,#2b0014);--weak:light-dark(#b3261e,#ff9a90);--shaky:light-dark(#8a5a00,#f3c14b);--solid:light-dark(#0f7038,#63d892)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-weight:700;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,6vw,52px)}h2{font-size:30px}h3{font-size:21px}
+p{margin:0;max-width:66ch}a{color:var(--acc)}
+.wrap{max-width:1240px;margin:auto;padding-inline:max(16px,4vw)}
+.band{background:var(--band);padding-block:22px 26px}
+.name{font-weight:600}
+.top{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:end;justify-content:space-between;margin-bottom:18px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 16px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);cursor:pointer;font-weight:600}
+button:hover{border-color:var(--ink)}
+button.go{background:var(--acc);color:var(--on);border-color:var(--acc)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,select,textarea{width:100%;min-height:44px;padding:9px 11px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);font-size:16px}
+textarea{resize:vertical}
+label{display:grid;gap:4px;font-weight:600;font-size:15px}
+/* switch */
+.sw{background:#263238;border-radius:8px;padding:14px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr)) 1.3fr;gap:8px 6px;color:#fff}
+.port{background:none;border:0;border-radius:4px;padding:2px;min-height:62px;color:#fff;display:grid;justify-items:center;align-content:start;gap:2px;font-size:15px;line-height:1.1}
+.port svg{width:100%;max-width:46px;display:block}
+.port[aria-current=date]{font-weight:700}
+.port.sel{outline:2px solid #fff}
+.port.exam{grid-column:13;grid-row:1/3;align-content:center;border-left:1px solid #56656d;border-radius:0;padding-left:8px}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:10px;font-size:15px}
+.key i{display:inline-block;width:12px;height:8px;border-radius:2px;margin-right:6px;outline:1px solid #263238}
+@media(max-width:680px){.sw{grid-template-columns:repeat(8,minmax(0,1fr));padding:8px;gap:2px}.port{font-size:14px;padding:2px 0;min-height:56px}.port.exam br{display:none}body:not([data-v=today]) :is(.sw,.key){display:none}.band{padding-block:14px 16px}.top{margin-bottom:12px}.port.exam{grid-column:1/-1;grid-row:auto;border:0;border-top:1px solid #56656d;padding-top:8px;min-height:44px}.port.exam svg{display:none}}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1.5px solid var(--line)}
+nav .wrap{display:flex;gap:0}
+nav a{padding:13px clamp(8px,2.4vw,18px);color:var(--ink);text-decoration:none;font-weight:600;border-bottom:4px solid transparent;font-size:clamp(14px,3.8vw,17px)}
+nav a[aria-current=page]{border-color:var(--acc)}
+main{padding-block:26px 70px}
+.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:30px;align-items:start}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.now{background:var(--panel);border-radius:10px;padding:20px;display:grid;gap:12px}
+.now h2{font-size:clamp(26px,4.4vw,34px)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.muted{color:var(--soft)}.small{font-size:15px}
+.timer{display:grid;gap:10px;margin-top:14px;padding:18px 20px;border:1.5px solid var(--line);border-radius:10px}
+#clock{font:700 64px/1 "Barlow Semi Condensed",Barlow,sans-serif;font-variant-numeric:tabular-nums}
+.bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+ul.tasks{list-style:none;margin:12px 0 0;padding:0}
+ul.tasks li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-top:1px solid var(--line);align-items:start}
+ul.tasks li.gym{grid-template-columns:44px minmax(0,1fr);color:var(--soft)}
+.tick{width:44px;height:44px;padding:0;border:2.5px solid var(--ink);border-radius:8px;display:grid;place-items:center}
+.tick svg{width:26px;visibility:hidden}.tick[aria-pressed=true]{background:var(--solid);border-color:var(--solid);color:light-dark(#fff,#06210f)}.tick[aria-pressed=true] svg{visibility:visible}
+.done b{font-weight:500;color:var(--soft);text-decoration:line-through}
+.when{font-weight:700;color:var(--acc);font-size:15px}
+.x{border:0;background:none;padding:8px;font-size:15px;color:var(--soft);text-decoration:underline}
+.note{background:var(--panel);padding:14px 16px;border-radius:8px;margin-bottom:18px}
+h2+p{margin-top:6px}.sec{margin-top:36px}
+details.day{border-top:1px solid var(--line)}details.day summary{display:grid;grid-template-columns:92px minmax(0,1fr) 52px;gap:10px;padding:13px 0;cursor:pointer;list-style:none;align-items:baseline}
+details.day summary::-webkit-details-marker{display:none}
+details.day .d{font-weight:700}details.day .n{text-align:right;font-variant-numeric:tabular-nums}
+details.day.today summary{background:var(--panel);margin-inline:-10px;padding-inline:10px;border-radius:6px}
+details.day>div{padding:0 0 18px}
+.big{color:var(--acc)}
+.topic{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 18px;padding:12px 0;border-top:1px solid var(--line);align-items:center}
+@media(max-width:620px){.topic{grid-template-columns:minmax(0,1fr)}}
+.seg{display:flex}.seg button{border-radius:0;margin-left:-1.5px;padding:6px 13px;font-size:15px}.seg button:first-child{border-radius:6px 0 0 6px;margin:0}.seg button:last-child{border-radius:0 6px 6px 0}
+.seg [aria-pressed=true]{color:var(--bg);background:var(--ink);border-color:var(--ink)}
+.seg [data-v=weak][aria-pressed=true]{background:var(--weak);border-color:var(--weak)}.seg [data-v=shaky][aria-pressed=true]{background:var(--shaky);border-color:var(--shaky)}.seg [data-v=solid][aria-pressed=true]{background:var(--solid);border-color:var(--solid)}
+.hb{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 3.2em;gap:10px;align-items:center;padding:5px 0}
+.hb .t{position:relative;height:20px;background:var(--panel)}.hb .t i{display:block;height:100%;background:var(--band)}.hb .t i.hot{background:var(--acc)}.hb .t u{position:absolute;top:-3px;bottom:-3px;left:82.5%;width:2px;background:var(--ink)}
+.hb b{text-align:right;font-variant-numeric:tabular-nums}
+form{display:grid;gap:12px}.f3{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-items:end}
+.mk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:9px 0;border-top:1px solid var(--line)}
+#chat{display:grid;gap:14px;margin:18px 0}
+.msg{max-width:72ch;overflow-wrap:anywhere}.msg.user{justify-self:end;background:var(--band);padding:10px 14px;border-radius:10px 10px 2px 10px;white-space:pre-wrap;max-width:85%}
+.msg p+p,.msg ul+p,.msg p+ul{margin-top:8px}.msg ul{margin:0;padding-left:20px}.msg pre{overflow-x:auto;background:var(--panel);padding:10px;margin:8px 0;font-size:14px}
+.chg{margin-top:10px;padding:10px 14px;background:var(--panel);border-radius:8px;font-size:15px}
+.ask{position:sticky;bottom:0;background:var(--bg);padding:10px 0 14px;border-top:1.5px solid var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{font-size:15px;font-weight:500}
+#toast{position:fixed;left:50%;bottom:18px;translate:-50% 0;background:var(--ink);color:var(--bg);padding:8px 10px 8px 18px;border-radius:8px;display:flex;gap:12px;align-items:center;z-index:9;width:max-content;max-width:calc(100vw - 32px)}
+#toast[hidden]{display:none}#toast button{background:none;color:inherit;border-color:currentColor}
+dialog{border:0;border-radius:12px;padding:22px;width:min(440px,calc(100vw - 32px));background:var(--bg);color:var(--ink)}dialog::backdrop{background:#0009}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:no-preference){.bar i{transition:width .4s}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div class="top"><div><div class="name">CCNA coach</div><h1 id="count">CCNA exam</h1></div><p id="phase"></p></div>
+  <div class="sw" id="sw" role="group" aria-label="Study days"></div>
+  <div class="key"><span><i style="background:#3fe07c"></i>Day finished</span><span><i style="background:#ffb02e"></i>Started</span><span><i style="background:#c4005c"></i>Pink plug: today</span></div>
+</div></header>
+<nav aria-label="Sections"><div class="wrap" id="tabs">
+  <a href="#today">Today</a><a href="#plan">Plan</a><a href="#topics">Topics</a><a href="#results">Results</a><a href="#mentor">Mentor</a>
+</div></nav>
+<main class="wrap">
+  <p id="status" class="note" role="status">Loading your saved progress…</p>
+
+  <section id="v-today">
+    <div class="two">
+      <div>
+        <div class="now" id="now"></div>
+        <div class="timer" id="timer">
+          <div class="row" style="justify-content:space-between"><div id="clock">25:00</div><strong id="tmode">Focus</strong></div>
+          <div class="bar"><i id="tbar" style="width:0"></i></div>
+          <div class="row"><button class="go" id="tgo">Start</button><button id="treset">Reset</button><button id="tbreak">5 min break</button></div>
+        </div>
+      </div>
+      <div><div id="daylist"></div><div class="row" style="margin-top:12px"><button id="addopen">Add a task</button></div><div id="waiting"></div></div>
+    </div>
+  </section>
+
+  <section id="v-plan" hidden><h2>Your 24 days</h2><p class="muted">Open a day to see its tasks. Missed tasks wait for the next catch-up day.</p><div id="planlist"></div></section>
+
+  <section id="v-topics" hidden><h2>Topics</h2><p class="muted">Rate each one honestly. Day numbers open a YouTube search for that lesson.</p>
+    <div class="seg" id="tfilter" role="group" aria-label="Filter topics" style="margin-top:14px"><button data-f="all" aria-pressed="true">All</button><button data-f="weak" aria-pressed="false">Weak</button><button data-f="shaky" aria-pressed="false">Shaky</button><button data-f="none" aria-pressed="false">Not rated</button></div>
+    <div id="topiclist"></div></section>
+
+  <section id="v-results" hidden>
+    <div class="two">
+      <div>
+        <h2>Boson scores</h2><p class="muted small">The upright line is the 82.5% Boson pass mark. A first try tells you more than a repeat.</p>
+        <div id="scores" style="margin:14px 0"></div>
+        <form id="sform"><div class="f3">
+          <label>Exam<select id="s-exam"><option>D</option><option>E</option><option>A</option><option>B</option><option>C</option></select></label>
+          <label>Score %<input id="s-pct" type="number" inputmode="decimal" min="0" max="100" step="0.1" required></label>
+          <button class="go">Save score</button></div></form>
+        <div class="sec"><h2>What keeps going wrong</h2><div id="summary" style="margin-top:12px"></div></div>
+      </div>
+      <div>
+        <h2>Mistake log</h2>
+        <p class="muted small">D = didn't know. M = mixed up. R = misread.</p>
+        <form id="bform" style="margin-top:14px">
+          <label>Add many at once, one per line<textarea id="b-text" rows="6" placeholder="QoS marking, D&#10;ACL order, M&#10;OSPF cost, R"></textarea></label>
+          <div class="f3"><label>From<select id="b-exam"><option value="B">Exam B</option><option value="C">Exam C</option><option value="D">Exam D</option><option value="E">Exam E</option><option value="A">Exam A</option><option value="Practice">Practice</option></select></label><button class="go" id="b-save">Save list</button></div>
+        </form>
+        <details class="sec" style="margin-top:20px" id="onebox"><summary><strong>Add one with a note</strong></summary>
+        <form id="mform" style="margin-top:12px"><div class="f3">
+          <label>Topic<select id="m-topic"></select></label>
+          <label>Why<select id="m-why"><option value="D">Didn't know</option><option value="M">Mixed up</option><option value="R">Misread</option></select></label></div>
+          <label>What will you remember?<textarea id="m-note" rows="2" maxlength="600"></textarea></label>
+          <div class="row"><button class="go" id="m-save">Save mistake</button><button type="button" id="m-cancel" hidden>Cancel edit</button></div></form></details>
+        <div id="mlist" style="margin-top:20px"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="v-mentor" hidden><h2>Mentor</h2><p class="muted">Knows your plan, topics, scores and mistakes. It can change your plan, and you can undo it.</p>
+    <div id="chat" aria-live="polite"></div>
+    <div class="chips" id="chips"></div>
+    <form class="ask" id="aform" style="margin-top:14px"><label for="a-text">Your message</label><textarea id="a-text" rows="2" maxlength="8000" placeholder="I got 55% on OSPF. DR and BDR confuse me."></textarea>
+      <div class="row"><button class="go" id="a-send">Send</button><button type="button" id="a-stop" hidden>Stop</button><button type="button" id="a-clear" class="x">Clear chat</button></div></form>
+    <p id="nomentor" class="note" hidden>The mentor isn't available in this view. Open the page on claude.ai while signed in, and allow it to use Claude when asked.</p>
+  </section>
+</main>
+<div id="toast" role="status" hidden><span></span><button hidden>Undo</button></div>
+<dialog id="adddlg" aria-labelledby="addh"><form id="addform"><h3 id="addh">Add a task</h3>
+  <label>Task<input id="n-title" required maxlength="160"></label>
+  <div class="f3"><label>Day<select id="n-day"></select></label><label>Time<input id="n-time" type="time" value="18:30"></label></div>
+  <div class="row"><button class="go">Add task</button><button type="button" id="n-close">Close</button></div></form></dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const dt=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const nice=s=>{const d=dt(s);return WD[d.getDay()]+' '+d.getDate()+' '+MO[d.getMonth()]};
+// The study day rolls over at 3 am, so late-night flashcards still count.
+const today=()=>{const t=iso(new Date(Date.now()-3*36e5));return t<'2026-12-27'?'2026-12-27':t};
+const EXAM='2027-01-20';
+const yt=n=>'https://www.youtube.com/results?search_query='+encodeURIComponent("Jeremy's IT Lab CCNA Day "+n);
+const linkDays=h=>h.replace(/Day (\d{1,2})/g,(m,n)=>`<a href="${yt(n)}">Day ${n}</a>`);
+
+/* ---------- Plan. Keep the task ids stable: saved ticks point at them. ---------- */
+const FW={id:'fw',time:'Work break',mins:20,kind:'flash',title:'Flashcards on your break',first:'Open the flashcard app and do the cards that are due.'};
+const FB={id:'fb',time:'Before bed',mins:20,kind:'flash',title:'Flashcards before bed',first:"Start with the cards you got wrong today."};
+const ev=(w,wf,l,lf,q)=>[FW,
+ {id:'w',time:'18:30',mins:25,kind:'watch',title:w,first:wf},
+ {id:'l',time:'19:00',mins:35,kind:'lab',title:l,first:lf},
+ {id:'q',time:'19:40',mins:20,kind:'quiz',title:'10 questions: '+q,first:'Use Exams A to C only. Say what each question asks before you read the options.'},FB];
+const full=(...a)=>[...a.map(([time,mins,kind,title,first],i)=>({id:'s'+i,time,mins,kind,title,first})),FB];
+const PLAN={
+'2026-12-27':{f:'Find the real gaps',t:full(
+ ['Round 1',25,'review','Sort the 27 wrong answers from Exam B','Open the 14 November attempt, then Question Review. Write only a topic and D, M or R.'],
+ ['Round 2',25,'review','Sort the 25 wrong answers from Exam C','Same again. Do not re-study anything yet.'],
+ ['Then',5,'review','Paste both lists into Results','Open the Results tab and use "Add many at once".'],
+ ['Then',5,'review','Ask the mentor to check your plan','Open Mentor and tap "Adjust my plan from my mistakes".'])},
+'2026-12-28':{f:'QoS 1: marking, PoE, voice VLAN',t:ev('QoS part 1, Day 46','Open the video at 1.5x. Write one line: what problem does QoS solve?','Voice VLAN lab from Day 46','Open Packet Tracer and place one switch, one IP phone and one PC.','QoS')},
+'2026-12-29':{f:'QoS 2: queues, shaping, policing',t:ev('QoS part 2, Day 47','Draw two boxes: shaping holds traffic back, policing drops it.','QoS marking lab from Day 47','Open the lab file and find the router interface facing the WAN.','QoS')},
+'2026-12-30':{f:'DHCP server and relay',t:ev('DHCP, Day 39','Write the four letters D O R A in a column.','DHCP server, then relay, Day 39','Exclude the router address first, then make the pool.','DHCP')},
+'2026-12-31':{f:'NTP and DNS',t:ev('NTP, Day 37, then the DNS lookup part of Day 38','Write: a lower stratum is closer to the real clock.','One NTP lab and one DNS lab','Set the clock on one router, then make it the NTP master.','NTP and DNS')},
+'2027-01-01':{f:'Wi-Fi all day',t:full(
+ ['10:00',45,'watch','Wi-Fi basics, Day 55','Draw the 2.4 GHz band and mark channels 1, 6 and 11.'],
+ ['10:50',40,'watch','Wi-Fi architectures, Day 56','Make two columns: what the AP does, what the WLC does.'],
+ ['13:00',35,'watch','Wi-Fi security, Day 57','List WEP, WPA, WPA2, WPA3 from oldest to newest.'],
+ ['13:40',35,'watch','WLC setup in the GUI, Day 58','Watch once without typing. Notice the menu names.'],
+ ['16:00',40,'lab','WLC GUI lab, following the video','Open the WLC web page and log in.'],
+ ['16:45',35,'lab','WLC GUI lab again, without the video','Create the interface first, then the WLAN.'])},
+'2027-01-02':{f:'ACLs and switch security',t:full(
+ ['10:00',40,'watch','Standard and extended ACLs, Day 34 and Day 35','Write: top to bottom, first match wins, hidden deny at the end.'],
+ ['10:45',45,'lab','One standard ACL and one extended ACL','Say in words who is blocked before typing anything.'],
+ ['13:00',30,'watch','Port security, Day 49','Write the three violation modes on one card.'],
+ ['13:35',35,'lab','Port security lab','Make the port an access port first.'],
+ ['16:00',35,'watch','DHCP snooping and DAI, Day 50 and Day 51','Draw one switch. Mark the port to the router as trusted.'],
+ ['16:40',35,'lab','DHCP snooping, then DAI','Turn on snooping globally, then for the VLAN.'])},
+'2027-01-03':{f:'Exam D, first time',big:1,t:full(
+ ['10:00',120,'exam','Boson Exam D in simulation mode','Phone away. Write your subnet table first. Use the full 120 minutes.'],
+ ['12:00',10,'review','Save your score in Results','Then take a proper break before reviewing.'],
+ ['14:30',45,'review','Review wrong answers, first half','Write the topic and D, M or R for each.'],
+ ['15:30',45,'review','Review wrong answers, second half','Paste the list into Results.'],
+ ['16:20',10,'review','Ask the mentor to fill Wed and Thu','Tap "Adjust my plan from my mistakes".'])},
+'2027-01-04':{f:'FHRP: HSRP, VRRP, GLBP',t:ev('FHRP, Day 29','Draw two routers sharing one virtual gateway.','HSRP lab, Day 29','Give both routers real addresses, then add the virtual one.','FHRP')},
+'2027-01-05':{f:'AAA, IPsec and SSH',t:ev('AAA in Day 48, then the VPN part of Day 53','Match: authentication is who, authorization is what, accounting is the record.','SSH and local login, Day 42','Set the hostname and domain name before making the key.','security')},
+'2027-01-06':{f:'Worst topic from Exam D',t:ev('Lesson for your worst Exam D topic','Open Topics and pick the one with the most misses.','The lab from that same lesson','Open the lab file and read only the first instruction.','that topic')},
+'2027-01-07':{f:'Second worst topic from Exam D',t:ev('Lesson for your second worst topic','Watch only the parts you got wrong.','The lab from that same lesson','Open the lab file and read only the first instruction.','that topic')},
+'2027-01-08':{f:'Catch-up evening',catch:1,t:[FW,
+ {id:'w',time:'18:30',mins:45,kind:'review',title:'Do one or two waiting tasks',first:'Pick the smallest one. If nothing is waiting, take the evening off.'},FB]},
+'2027-01-09':{f:'VLANs, STP and EtherChannel',t:full(
+ ['10:00',40,'watch','VLANs and trunks, Day 17','Write what a trunk does in one sentence.'],
+ ['10:45',45,'lab','VLANs, trunk and inter-VLAN routing, Day 18','Create the VLANs before touching the ports.'],
+ ['13:00',45,'watch','STP and Rapid STP, Day 20 and Day 22','Find the root bridge first, every time: lowest bridge ID.'],
+ ['13:50',35,'lab','EtherChannel, Day 23','Check both sides match before you bundle them.'],
+ ['16:00',45,'lab','WLC GUI lab from memory','No video. Write down the first place you get stuck.'])},
+'2027-01-10':{f:'Subnetting and IPv6, in short sets',t:full(
+ ['10:00',15,'review','Write the subnet table from memory, twice','Top row: 128 64 32 16 8 4 2 1. Row below: 128 192 224 240 248 252 254 255.'],
+ ['10:20',25,'quiz','Subnetting set 1: five questions, Day 14','Find the block size in your table. No mental maths.'],
+ ['11:00',25,'quiz','Subnetting set 2: five questions, Day 15','Copy each address down and check it digit by digit.'],
+ ['13:00',45,'watch','IPv6 address types, Day 31 and Day 32','Make one card each for global, unique local and link-local.'],
+ ['13:50',35,'lab','IPv6 addresses and static routes, Day 33','Turn on ipv6 unicast-routing first.'])},
+'2027-01-11':{f:'Static routes and OSPF',t:full(
+ ['10:00',30,'watch','Reading the routing table, Day 11','Rule: the longest prefix wins, before anything else.'],
+ ['10:35',45,'lab','Static, default and floating static routes','Write each next hop on paper before typing.'],
+ ['13:00',45,'watch','OSPF neighbours, DR and BDR, Day 27 and Day 28','List what must match for two routers to become neighbours.'],
+ ['13:50',40,'lab','OSPF in one area','Set the router ID first.'],
+ ['16:00',45,'lab','Break OSPF, then fix it','Change one timer. Which show command reveals it?'])},
+'2027-01-12':{f:'NAT, SNMP, syslog and ACLs',t:full(
+ ['10:00',40,'watch','NAT, Day 44 and Day 45','Draw inside on the left and outside on the right.'],
+ ['10:45',45,'lab','Static NAT, then PAT','Mark the inside and outside interfaces first.'],
+ ['13:00',40,'watch','SNMP and syslog, Day 40 and Day 41','Write the eight syslog levels as one silly sentence.'],
+ ['16:00',45,'lab','ACL lab from memory','Say who is blocked, then type.'])},
+'2027-01-13':{f:'Exam E, one week to go',big:1,t:full(
+ ['10:00',120,'exam','Boson Exam E in simulation mode','Start at the same time as your real exam if you can. Subnet table first.'],
+ ['12:00',10,'review','Save your score in Results','Then stop and eat.'],
+ ['14:30',45,'review','Review wrong answers, first half','Topic and D, M or R only.'],
+ ['15:30',45,'review','Review wrong answers, second half','Paste the list into Results.'],
+ ['16:20',15,'review','Decide with the mentor: keep the date?','75% or more means go. Below 65%, talk about moving it.'])},
+'2027-01-14':{f:'Two worst topics from Exam E',t:full(
+ ['10:00',40,'watch','Lesson for your worst Exam E topic','Pick it from Topics. Watch only what you missed.'],
+ ['10:45',45,'lab','Matching lab','Read only the first instruction, then start.'],
+ ['13:00',40,'watch','Lesson for your second worst topic','Watch only what you missed.'],
+ ['13:45',45,'lab','Matching lab','Read only the first instruction, then start.'],
+ ['16:00',30,'quiz','20 questions on both topics','Look for NOT and "choose two" before the options.'])},
+'2027-01-15':{f:'Third worst topic, then catch-up',catch:1,t:full(
+ ['10:00',40,'watch','Lesson for your third worst topic','Watch only what you missed.'],
+ ['10:45',45,'lab','Matching lab','Read only the first instruction, then start.'],
+ ['14:00',75,'review','Catch-up: up to three waiting tasks','Do the smallest first. Drop anything that no longer matters.'])},
+'2027-01-16':{f:'Big mixed lab, part 1',t:full(
+ ['10:00',75,'lab',"Jeremy's CCNA mega lab: switching half",'Open the file. Do step 1 only, then decide to continue.'],
+ ['13:00',75,'lab','Mega lab: addresses and routing','Check each link with ping before moving on.'],
+ ['16:00',30,'quiz','20 mixed questions','Use the full time you have for each one.'])},
+'2027-01-17':{f:'Automation, then mixed lab, part 2',t:full(
+ ['10:00',40,'watch','Automation and JSON, Day 59 and Day 60','Read one JSON object aloud as key and value pairs.'],
+ ['10:45',40,'watch','REST, SDN and Ansible, Day 61, Day 62 and Day 63','Match each HTTP verb to create, read, update or delete.'],
+ ['13:00',75,'lab','Mega lab: services and security','Do NAT, ACLs, then switch security.'],
+ ['16:00',35,'lab','WLC GUI lab one last time','From memory.'])},
+'2027-01-18':{f:'Mistake log only',catch:1,t:full(
+ ['10:00',40,'review','Read your mistake log and notes','Cover each answer and say it aloud.'],
+ ['11:00',45,'lab','Redo your weakest lab','Just one.'],
+ ['14:00',30,'review','Prepare for the exam','Check your ID, the address, the start time and the route.'])},
+'2027-01-19':{f:'Light day, early night',t:full(
+ ['10:00',20,'review','Write the subnet table from memory','Once is enough if it is right.'],
+ ['10:30',25,'flash','Light flashcards','Stop by the afternoon. No new topics.'])},
+'2027-01-20':{f:'Exam day',big:1,t:[
+ {id:'s0',time:'Before',mins:10,kind:'review',title:'ID, water, leave early',first:'Eat something and do not study in the car park.'},
+ {id:'s1',time:'First minute',mins:2,kind:'exam',title:'Write your subnet table on the board',first:'Both rows, before you answer anything.'},
+ {id:'s2',time:'During',mins:120,kind:'exam',title:'Read each question twice',first:'Check for NOT and "choose two". You usually finish early, so slow down.'}]}
+};
+const DATES=Object.keys(PLAN),CATCH=DATES.filter(d=>PLAN[d].catch);
+
+/* ---------- Topics ---------- */
+const AR=['Security Fundamentals','IP Services','Network Access','IP Connectivity','Network Fundamentals','Automation'];
+const TOPICS=[
+['acl','ACLs',0,[34,35],'Standard and extended ACL labs','acl,acls,access list,access-list,wildcard'],
+['portsec','Port security',0,[49],'Port security lab','port security,port-security,violation mode'],
+['snoop','DHCP snooping',0,[50],'DHCP snooping lab','dhcp snooping,snooping'],
+['dai','Dynamic ARP inspection',0,[51],'DAI lab','dai,arp inspection'],
+['aaa','AAA, passwords and threats',0,[48],'Local login and enable secret','aaa,radius,tacacs,password,passwords,threat,phishing,malware,mfa,security fundamentals,802.1x,firewall,ips'],
+['ipsec','IPsec and VPNs',0,[53],'No config needed: compare site-to-site and remote access','ipsec,vpn,vpns,gre,remote access'],
+['wsec','Wi-Fi security',0,[57],'Set WPA2-PSK in the WLC GUI','wpa,wpa2,wpa3,wep,wireless security,wifi security,wi-fi security,psk,sae,tkip,ccmp'],
+['qos','QoS',1,[46,47],'Voice VLAN and marking labs','qos,dscp,queuing,queueing,shaping,policing,marking,voice vlan,poe,jitter'],
+['dhcp','DHCP',1,[39],'DHCP server and relay','dhcp,ip helper,helper-address,dora'],
+['dns','DNS',1,[38],'DNS lab','dns,nslookup'],
+['ntp','NTP',1,[37],'NTP lab','ntp,stratum,clock'],
+['nat','NAT and PAT',1,[44,45],'Static NAT and PAT labs','nat,pat,inside local,inside global,overload'],
+['snmp','SNMP',1,[40],'SNMP lab','snmp,mib,oid,trap'],
+['syslog','Syslog',1,[41],'Syslog lab','syslog,logging,severity'],
+['ssh','SSH and device access',1,[42],'SSH lab','ssh,telnet,vty,console'],
+['ftp','FTP and TFTP',1,[43],'Copy an IOS image','ftp,tftp'],
+['vlan','VLANs and trunks',2,[16,17,18,19],'Trunk and inter-VLAN routing','vlan,vlans,trunk,trunking,802.1q,dtp,vtp,native vlan,inter-vlan,svi'],
+['stp','STP and Rapid STP',2,[20,21,22],'Find the root bridge, then PortFast','stp,rstp,spanning tree,spanning-tree,root bridge,portfast,bpdu'],
+['ether','EtherChannel',2,[23],'LACP and Layer 3 EtherChannel','etherchannel,lacp,pagp,port-channel,port channel'],
+['cdp','CDP and LLDP',2,[36],'CDP and LLDP lab','cdp,lldp'],
+['warch','Wi-Fi architectures',2,[56],'Compare local, FlexConnect and cloud modes','capwap,lightweight,autonomous,flexconnect,ap mode,ap modes,wireless architecture'],
+['wlc','WLC in the GUI',2,[58],'WLC GUI lab until you need no video','wlc,gui,wlan,wireless configuration,wireless config'],
+['route','Routing table and static routes',3,[11],'Static, default and floating static','static route,static routes,routing table,longest prefix,administrative distance,default route,floating,route selection,routing'],
+['ospf','OSPF',3,[26,27,28],'Single-area OSPF, then break and fix it','ospf,dr,bdr,router id,lsa,neighbor,neighbour'],
+['dyn','Dynamic routing basics',3,[24,25],'Compare metrics and AD','eigrp,rip,dynamic routing,metric,metrics,bgp'],
+['fhrp','FHRP',3,[29],'HSRP lab','fhrp,hsrp,vrrp,glbp'],
+['subnet','Subnetting',4,[13,14,15],'Five questions using your table','subnet,subnetting,vlsm,cidr,subnet mask,ipv4,host range'],
+['ipv6','IPv6',4,[31,32,33],'IPv6 addressing and static routes','ipv6,slaac,eui-64,link-local,ndp'],
+['wfund','Wi-Fi basics',4,[55],'Draw channels 1, 6 and 11','wifi,wi-fi,wireless,ssid,channel,channels,802.11,2.4,bss'],
+['tcp','TCP and UDP',4,[30],'Look at a capture of the handshake','tcp,udp,port number,ports numbers,handshake,window'],
+['cable','Devices, cables and interfaces',4,[1,2,9],'Read show interfaces','cable,cables,fiber,fibre,duplex,speed,interface,interfaces,sfp,collision,errors,crc'],
+['ether2','Switching and ARP',4,[5,6],'Watch a MAC table fill up','mac,mac table,arp,frame,switching,flooding,ethernet'],
+['arch','LAN and WAN designs',4,[52,53],'Draw two-tier, three-tier and spine-leaf','spine,leaf,three-tier,two-tier,wan,soho,architecture,topology'],
+['virt','Virtual machines, cloud, VRF',4,[54],'Match IaaS, PaaS and SaaS','cloud,virtual,virtualization,container,containers,vrf,iaas,saas,paas,hypervisor'],
+['auto','Automation and SDN',5,[59,62],'Compare controller-based and traditional','automation,sdn,dna center,catalyst center,controller,underlay,overlay,northbound,southbound,ai,machine learning'],
+['json','JSON and REST APIs',5,[60,61],'Read one JSON object aloud','json,xml,yaml,rest,api,http,crud'],
+['ansible','Ansible, Puppet, Chef, Terraform',5,[63],'Match tool to agent or agentless','ansible,puppet,chef,terraform']
+].map(([id,name,a,days,lab,al])=>({id,name,area:a,days,lab,al:al.split(',')}));
+const T=Object.fromEntries(TOPICS.map(t=>[t.id,t]));
+const match=s=>{const q=' '+s.toLowerCase().replace(/[^a-z0-9.\-]+/g,' ')+' ';let b=null,l=0;for(const t of TOPICS)for(const a of t.al)if(a.length>l&&q.includes(' '+a+' ')){b=t.id;l=a.length}return b};
+const WHY={D:"Didn't know",M:'Mixed up',R:'Misread','?':'No reason given'};
+const RATE={weak:'Weak',shaky:'Shaky',solid:'Solid'};
+
+/* ---------- Storage ---------- */
+const COLS=['ticks','moves','days','topics','mistakes','scores','chat','profile'];
+const S=Object.fromEntries(COLS.map(c=>[c,{}])),fresh={},seen={};
+let db=null,dead=false,sel=null,filter='all',editing=null;
+const chain={};
+const queue=(k,fn)=>chain[k]=(chain[k]||Promise.resolve()).catch(()=>{}).then(fn);
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const tryTwice=async fn=>{try{return await fn()}catch(e){if(e?.code!=='unavailable'&&e?.code!=='resource_exhausted')throw e;await wait(1200+Math.random()*900);return fn()}};
+async function save(c,id,data){
+ if(!db||dead){toast("Not saved. Your progress can't be reached right now.");return false}
+ const old=S[c][id];
+ if(data)S[c]={...S[c],[id]:data};else{const n={...S[c]};delete n[id];S[c]=n}
+ draw();
+ try{await queue(c+'/'+id,()=>tryTwice(()=>data?db.doc(c+'/'+id).set(data):db.doc(c+'/'+id).delete()));return true}
+ catch(e){const n={...S[c]};if(old)n[id]=old;else delete n[id];S[c]=n;draw();toast('Not saved. Check your connection and try again.');return false}
+}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+let tt;function toast(m,undo){const t=$('toast'),b=t.lastElementChild;t.firstElementChild.textContent=m;b.hidden=!undo;b.onclick=()=>{t.hidden=true;undo?.()};t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,undo?8000:4500)}
+
+/* ---------- Plan logic ---------- */
+const base=d=>S.days[d]?.tasks||PLAN[d]?.t||[];
+const focus=d=>S.days[d]?.focus||PLAN[d]?.f||'';
+const find=k=>{const t=base(k.slice(0,10)).find(t=>t.id===k.slice(11));return t&&{...t,key:k,from:k.slice(0,10)}};
+const tasks=d=>[...base(d).map(t=>({...t,key:d+'_'+t.id,from:d})).filter(t=>!S.moves[t.key]||S.moves[t.key].to===d),
+ ...Object.entries(S.moves).filter(([k,m])=>m.to===d&&k.slice(0,10)!==d).map(([k])=>find(k)).filter(Boolean)];
+const isDone=t=>!!S.ticks[t.key];
+const prog=d=>{const t=tasks(d);return[t.filter(isDone).length,t.length]};
+const waiting=()=>{const n=today();return DATES.filter(d=>d<n).flatMap(d=>tasks(d)).filter(t=>!isDone(t)&&t.kind!=='flash')};
+const nextCatch=d=>CATCH.find(c=>c>d);
+const setTick=(k,on)=>save('ticks',k,on?{at:new Date().toISOString()}:null);
+function move(k,to,msg){const o=S.moves[k]||null;save('moves',k,{to}).then(ok=>ok&&toast(msg,()=>save('moves',k,o)))}
+function later(k){const t=find(k);if(!t)return;const c=nextCatch(today());
+ if(t.kind==='flash'||!c)move(k,'drop','Skipped. Nothing piles up.');else move(k,c,'Moved to '+nice(c)+'.')}
+
+/* ---------- Drawing ---------- */
+const TICK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13l5 5L20 6"/></svg>';
+const jack=(led,plug)=>`<svg viewBox="0 0 40 34" aria-hidden="true"><rect x="1" y="7" width="38" height="26" rx="2" fill="#46545b"/><path d="M6 29V15h7v-3h14v3h7v14z" fill="#0a0f12"/>${plug?'<path d="M9 34V18h6v-3h10v3h6v16z" fill="#c4005c"/><path d="M15 15h10v5H15z" fill="#ff8fc0"/>':'<path d="M12 29v-6M16 29v-6M20 29v-6M24 29v-6M28 29v-6" stroke="#c9a03c" stroke-width="1.6"/>'}<rect x="3" y="0" width="14" height="5" rx="1.5" fill="${led}"/></svg>`;
+function drawTop(){
+ const n=today(),left=Math.round((dt(EXAM)-dt(n))/864e5);
+ $('count').textContent=left>1?left+' days to go':left===1?'Exam tomorrow':left===0?'Exam day':'Exam done';
+ $('phase').textContent=n<=EXAM?'Exam: '+nice(EXAM)+' 2027':'';
+ $('sw').innerHTML=DATES.map(d=>{const[a,b]=prog(d),led=b&&a===b?'#3fe07c':a?'#ffb02e':'#0a0f12',x=dt(d);
+  return`<button class="port${d===EXAM?' exam':''}${d===(sel||n)?' sel':''}" data-day="${d}"${d===n?' aria-current="date"':''} aria-label="${nice(d)}: ${esc(focus(d))}, ${a} of ${b} done">${jack(led,d===n)}<span>${d===EXAM?'Exam <br>20 Jan':x.getDate()+(d===DATES[0]||x.getDate()===1?' '+MO[x.getMonth()]:'')}</span></button>`}).join('');
+}
+const taskRow=(t,ro)=>`<li class="${isDone(t)?'done':''}"><button class="tick" data-tick="${esc(t.key)}" aria-pressed="${isDone(t)}" aria-label="${isDone(t)?'Untick':'Tick'}: ${esc(t.title)}"${seen.ticks?'':' disabled'}>${TICK}</button><div><span class="when">${esc(t.time)}, ${esc(t.mins)} min</span>${t.key.slice(0,10)!==ro?` <span class="muted small">from ${nice(t.from)}</span>`:''}<br><b>${linkDays(esc(t.title))}</b>${isDone(t)?'':`<br><span class="muted small">${linkDays(esc(t.first||''))}</span>`}</div>${isDone(t)?'':`<button class="x" data-later="${esc(t.key)}" aria-label="Not today: ${esc(t.title)}">Not today</button>`}</li>`;
+function dayHTML(d){const w=dt(d).getDay(),gym=w>0&&w<6&&d<EXAM,ts=tasks(d),bed=ts.filter(t=>t.id==='fb'),r=ts.filter(t=>t.id!=='fb');
+ return`<ul class="tasks">${r.map(t=>taskRow(t,d)).join('')}${gym?'<li class="gym"><span></span><div><span class="small">20:30, gym. Stop studying by 20:00.</span></div></li>':''}${bed.map(t=>taskRow(t,d)).join('')}</ul>`}
+function drawToday(){
+ const n=today(),d=sel||(PLAN[n]?n:n<DATES[0]?DATES[0]:EXAM),isNow=d===n,ts=tasks(d),cur=ts.find(t=>!isDone(t)),[a,b]=prog(d);
+ $('timer').hidden=!isNow&&!T_.end;
+ $('now').innerHTML=!isNow?`<span class="when">${nice(d)}</span><h2>${esc(focus(d))}</h2><p>${a} of ${b} tasks done.</p>${PLAN[n]?'<div class="row"><button class="go" data-today>Back to today</button></div>':''}`
+ :cur?`<span class="when">Do this now: ${esc(cur.time)}, ${esc(cur.mins)} min</span><h2>${linkDays(esc(cur.title))}</h2><p><strong>First step:</strong> ${linkDays(esc(cur.first||'Open what you need.'))}</p><div class="row"><button class="go" data-tick="${esc(cur.key)}"${seen.ticks?'':' disabled'}>Done</button><button data-later="${esc(cur.key)}">Not today</button></div>`
+ :`<h2>Today is finished</h2><p>All ${b} tasks are done. Stop here and rest.</p>`;
+ $('daylist').innerHTML=`<h2>${isNow?'Today: ':nice(d)+': '}${esc(focus(d))}</h2><p class="muted">${a} of ${b} done</p>${dayHTML(d)}`;
+ const w=waiting(),c=nextCatch(n);
+ $('waiting').innerHTML=isNow&&w.length&&seen.ticks?`<div class="sec"><h3>Waiting (${w.length})</h3><p class="muted small">${PLAN[n]?.catch?'Today is catch-up. Pick the smallest first.':c?'No rush. Catch-up is '+nice(c)+'.':'Drop anything that no longer matters.'}</p><ul class="tasks">${w.map(t=>`<li><button class="tick" data-tick="${esc(t.key)}" aria-pressed="false" aria-label="Tick: ${esc(t.title)}">${TICK}</button><div><b>${linkDays(esc(t.title))}</b><br><span class="muted small">${nice(t.from)}, ${esc(t.mins)} min</span></div><span class="row"><button class="x" data-do="${esc(t.key)}">Do today</button><button class="x" data-drop="${esc(t.key)}">Drop</button></span></li>`).join('')}</ul></div>`:'';
+}
+const open=new Set();
+function drawPlan(){const n=today();$('planlist').innerHTML=DATES.map(d=>{const[a,b]=prog(d);return`<details class="day${d===n?' today':''}" data-d="${d}"${open.has(d)?' open':''}><summary><span class="d">${nice(d)}</span><span class="${PLAN[d].big?'big ':''}">${PLAN[d].big?'<strong>':''}${esc(focus(d))}${PLAN[d].big?'</strong>':''}${S.days[d]?' <span class="muted small">(changed)</span>':''}</span><span class="n">${a}/${b}</span></summary><div>${dayHTML(d)}${S.days[d]?`<button class="x" data-orig="${d}">Restore the original day</button>`:''}</div></details>`}).join('')}
+$('planlist').addEventListener('toggle',e=>{const d=e.target.dataset?.d;if(d)e.target.open?open.add(d):open.delete(d)},true);
+const misses=()=>{const c={};for(const m of Object.values(S.mistakes)){const k=m.topic||'~'+m.text;c[k]=(c[k]||0)+1}return c};
+const tname=k=>T[k]?.name||k.replace(/^~/,'');
+function drawTopics(){const c=misses();$('topiclist').innerHTML=AR.map((ar,i)=>{
+ const l=TOPICS.filter(t=>t.area===i&&(filter==='all'||(S.topics[t.id]?.s||'none')===filter)).sort((a,b)=>(c[b.id]||0)-(c[a.id]||0));
+ return l.length?`<div class="sec"><h3>${ar}</h3>${l.map(t=>`<div class="topic"><div><strong>${esc(t.name)}</strong>${c[t.id]?` <span class="when">${c[t.id]} missed</span>`:''}<br><span class="small">${t.days.map(n=>`<a href="${yt(n)}">Day ${n}</a>`).join(', ')}. <span class="muted">Lab: ${esc(t.lab)}</span></span></div><div class="seg" role="group" aria-label="Rate ${esc(t.name)}">${Object.entries(RATE).map(([v,n])=>`<button data-rate="${t.id}" data-v="${v}" aria-pressed="${S.topics[t.id]?.s===v}">${n}</button>`).join('')}</div></div>`).join('')}</div>`:''}).join('')||'<p class="note" style="margin-top:18px">No topics match this filter.</p>'}
+function drawResults(){
+ const sc=Object.entries(S.scores).sort((a,b)=>a[1].date<b[1].date?-1:1),cnt={};
+ $('scores').innerHTML=sc.map(([id,s])=>{const n=cnt[s.exam]=(cnt[s.exam]||0)+1,p=Math.max(0,Math.min(100,+s.pct||0));return`<div class="hb"><span class="small"><strong>${esc(s.exam)}</strong> try ${n}, ${dt(s.date).getDate()} ${MO[dt(s.date).getMonth()]}</span><span class="t"><i class="${n===1?'hot':''}" style="width:${p}%"></i><u></u></span><b>${Math.round(p)}%</b></div>`}).join('')+(sc.length?'<p class="muted small">Pink bars are first tries.</p>':'<p class="muted">No scores saved yet.</p>');
+ const ms=Object.entries(S.mistakes).sort((a,b)=>a[1].at<b[1].at?1:-1),c=Object.entries(misses()).sort((a,b)=>b[1]-a[1]),mx=c[0]?.[1]||1,w={};
+ ms.forEach(([,m])=>w[m.why]=(w[m.why]||0)+1);
+ $('summary').innerHTML=c.length?`<p style="margin-bottom:10px">${Object.entries(w).map(([k,n])=>`${WHY[k]||WHY['?']}: <strong>${n}</strong>`).join(', ')}</p>`+c.slice(0,10).map(([k,n],i)=>`<div class="hb"><span class="small">${esc(tname(k))}</span><span class="t"><i class="${i<3?'hot':''}" style="width:${n/mx*100}%"></i></span><b>${n}</b></div>`).join('')+'<div class="row" style="margin-top:14px"><button class="go" data-adjust>Adjust my plan from this</button></div>':'<p class="muted">Paste your wrong answers and your weakest topics will show here.</p>';
+ $('mlist').innerHTML=ms.slice(0,200).map(([id,m])=>`<div class="mk"><div><strong>${esc(m.topic?tname(m.topic):m.text)}</strong> <span class="muted small">${esc(WHY[m.why]||WHY['?'])}, ${esc(m.exam||'')}</span>${m.note||(m.topic&&m.text)?`<br><span class="small">${esc(m.note||m.text)}</span>`:''}</div><span><button class="x" data-medit="${id}">Edit</button><button class="x" data-mdel="${id}">Delete</button></span></div>`).join('');
+}
+function md(s){const inl=x=>esc(x).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
+ return s.split(/```[^\n]*\n?/).map((b,i)=>{if(i%2)return'<pre>'+esc(b.trimEnd())+'</pre>';let o='',ul=0;for(const l of b.split('\n')){const m=l.match(/^\s*(?:[-*]|\d+[.)])\s+(.*)/);if(m){if(!ul){o+='<ul>';ul=1}o+='<li>'+inl(m[1])+'</li>'}else{if(ul){o+='</ul>';ul=0}if(l.trim())o+='<p>'+inl(l.replace(/^#+\s*/,''))+'</p>'}}return o+(ul?'</ul>':'')}).join('')}
+const chatList=()=>Object.entries(S.chat).map(([id,m])=>({id,...m})).sort((a,b)=>a.at<b.at?-1:1);
+let live=null;
+function drawChat(){const l=chatList().slice(-60);
+ $('chat').innerHTML=(l.length||live?'':`<div class="msg"><p>Tell me a score, a topic that confuses you, or how today went. I'll tell you what to watch, what to lab and what to skip.</p></div>`)+l.map(m=>m.role==='user'?`<div class="msg user">${esc(m.text)}</div>`:`<div class="msg">${md(m.text)}${m.changes?.length?`<div class="chg"><strong>Changed:</strong> ${m.changes.map(esc).join('; ')}${undo[m.id]?` <button class="x" data-undo="${m.id}">Undo</button>`:''}</div>`:''}</div>`).join('')+(live!==null?`<div class="msg" id="live">${live?md(live):'<p class="muted">Thinking…</p>'}</div>`:'')}
+const VIEWS=['today','plan','topics','results','mentor'];
+const view=()=>{const h=location.hash.slice(1);return VIEWS.includes(h)?h:'today'};
+function draw(){const v=view();document.body.dataset.v=v;drawTop();({today:drawToday,plan:drawPlan,topics:drawTopics,results:drawResults,mentor:drawChat})[v]();
+ VIEWS.forEach(x=>$('v-'+x).hidden=x!==v);document.querySelectorAll('#tabs a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
+let raf;const soon=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(draw)};
+addEventListener('hashchange',()=>{draw();$('tabs').scrollIntoView({block:'start'})});
+
+/* ---------- Clicks ---------- */
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const q=b.dataset;
+ if(q.tick)setTick(q.tick,!S.ticks[q.tick]);
+ else if(q.later)later(q.later);
+ else if(q.do)move(q.do,today(),'Added to today.');
+ else if(q.drop)move(q.drop,'drop','Dropped.');
+ else if(q.day){sel=q.day===today()?null:q.day;if(view()!=='today')location.hash='today';draw()}
+ else if('today'in q){sel=null;draw()}
+ else if(q.orig){const o=S.days[q.orig];save('days',q.orig,null).then(k=>k&&toast('Original day restored.',()=>save('days',q.orig,o)))}
+ else if(q.rate)save('topics',q.rate,S.topics[q.rate]?.s===q.v?null:{s:q.v,at:new Date().toISOString()});
+ else if(q.f){filter=q.f;$('tfilter').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawTopics()}
+ else if(q.mdel){const o=S.mistakes[q.mdel];save('mistakes',q.mdel,null).then(k=>k&&toast('Deleted.',()=>save('mistakes',q.mdel,o)))}
+ else if(q.medit){const m=S.mistakes[q.medit];editing=q.medit;$('onebox').open=true;$('m-topic').value=m.topic||'';$('m-why').value=WHY[m.why]&&m.why!=='?'?m.why:'D';$('m-note').value=m.note||m.text||'';$('m-save').textContent='Save changes';$('m-cancel').hidden=false;$('m-note').focus()}
+ else if('adjust'in q){location.hash='mentor';ask(CHIPS[1])}
+ else if(q.undo){const u=undo[q.undo];delete undo[q.undo];(async()=>{for(const f of u.reverse())await f();toast('Changes undone.');draw()})()}
+});
+
+/* ---------- Forms ---------- */
+$('m-topic').innerHTML=TOPICS.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('')+'<option value="">Something else</option>';
+$('n-day').innerHTML=DATES.map(d=>`<option value="${d}">${nice(d)}</option>`).join('');
+$('sform').onsubmit=async e=>{e.preventDefault();const p=parseFloat($('s-pct').value);if(!(p>=0&&p<=100))return;const id=uid();if(await save('scores',id,{exam:$('s-exam').value,pct:p,date:today()})){$('sform').reset();toast('Score saved.',()=>save('scores',id,null))}};
+$('mform').onsubmit=async e=>{e.preventDefault();const id=editing||uid(),o=S.mistakes[id],t=$('m-topic').value,n=$('m-note').value.trim();
+ if(!t&&!n){toast('Pick a topic or write a note.');return}
+ if(await save('mistakes',id,{topic:t,text:t?(o?.text||''):n,why:$('m-why').value,note:n,exam:o?.exam||$('b-exam').value,at:o?.at||new Date().toISOString()})){endEdit();toast('Saved.')}};
+function endEdit(){editing=null;$('mform').reset();$('m-save').textContent='Save mistake';$('m-cancel').hidden=true}
+$('m-cancel').onclick=endEdit;
+function parse(txt){const out=[];for(let l of txt.split('\n')){l=l.replace(/^\s*(?:[-*•]|\d{1,2}[.)])\s+/,'').trim();if(!l)continue;const m=l.match(/^(.*?)(?:[\s,;:–—\-(]+([DMR])\)?)?(?:\s+[x×](\d{1,2}))?$/i),n=Math.min(+(m[3]||1),30);for(let i=0;i<n;i++)out.push({text:m[1].slice(0,200),topic:match(m[1])||'',why:(m[2]||'?').toUpperCase()})}return out}
+async function saveMany(rows,exam,tell){const ids=[];let i=0;const at=new Date().toISOString();
+ const work=async()=>{while(i<rows.length){const r=rows[i++],id=uid();await tryTwice(()=>db.doc('mistakes/'+id).set({topic:r.topic||'',text:r.text||'',why:r.why||'?',note:r.note||'',exam,at}));ids.push(id);tell?.(ids.length,rows.length)}};
+ const rs=await Promise.allSettled([work(),work(),work()]);return{ids,ok:rs.every(r=>r.status==='fulfilled')}}
+const wipe=async ids=>{for(const id of ids)await tryTwice(()=>db.doc('mistakes/'+id).delete())};
+$('bform').onsubmit=async e=>{e.preventDefault();const rows=parse($('b-text').value),b=$('b-save');if(!rows.length){toast('Write at least one topic first.');return}if(!db||dead){toast("Not saved. Your progress can't be reached right now.");return}
+ b.disabled=true;const r=await saveMany(rows,$('b-exam').value,(a,n)=>b.textContent=`Saving ${a} of ${n}`);b.disabled=false;b.textContent='Save list';
+ if(r.ok){$('b-text').value='';const u=rows.filter(x=>!x.topic).length;toast(`${rows.length} saved.${u?` ${u} didn't match a topic, but they're kept.`:''}`,()=>wipe(r.ids))}
+ else{await wipe(r.ids).catch(()=>{});toast('The list was not saved. Try again in a minute.')}};
+$('addopen').onclick=()=>{$('n-day').value=sel||(PLAN[today()]?today():DATES[0]);$('adddlg').showModal()};
+$('n-close').onclick=()=>$('adddlg').close();
+$('addform').onsubmit=async e=>{e.preventDefault();const d=$('n-day').value,t=$('n-title').value.trim();if(!t)return;if(!fresh.days){toast('Still loading. Try again in a moment.');return}
+ if(await save('days',d,{focus:focus(d),tasks:sortT([...base(d),{id:'x'+uid(),time:$('n-time').value||'Any time',mins:25,kind:'review',title:t,first:'Open what you need.'}])})){$('adddlg').close();$('addform').reset();toast('Added to '+nice(d)+'.')}};
+const sortT=l=>{const r=t=>t.id==='fw'?-1:t.id==='fb'?1e5:/^\d\d:\d\d/.test(t.time)?+t.time.slice(0,2)*60+ +t.time.slice(3,5):0;return l.map((t,i)=>[t,i]).sort((a,b)=>r(a[0])-r(b[0])||a[1]-b[1]).map(x=>x[0])};
+
+/* ---------- Timer ---------- */
+const TK='ccna-timer';let T_={len:1500,left:1500,end:0,mode:'Focus'},ac=null;
+try{const x=JSON.parse(localStorage.getItem(TK));if(x&&x.len)T_=x}catch{}
+const keep=()=>{try{localStorage.setItem(TK,JSON.stringify(T_))}catch{}};
+function beep(){if(!ac)return;[0,.25,.5].forEach(o=>{const s=ac.createOscillator(),g=ac.createGain();s.frequency.value=660;g.gain.setValueAtTime(.15,ac.currentTime+o);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+o+.2);s.connect(g).connect(ac.destination);s.start(ac.currentTime+o);s.stop(ac.currentTime+o+.2)})}
+function tickT(){let l=T_.end?Math.max(0,Math.ceil((T_.end-Date.now())/1000)):T_.left;
+ if(T_.end&&!l){beep();const was=T_.mode;T_=was==='Focus'?{len:300,left:300,end:0,mode:'Break'}:{len:1500,left:1500,end:0,mode:'Focus'};keep();l=T_.left;toast(was==='Focus'?'25 minutes done. Take 5.':'Break over. Ready for one more?')}
+ $('clock').textContent=pad(Math.floor(l/60))+':'+pad(l%60);$('tmode').textContent=T_.mode;$('tbar').style.width=(1-l/T_.len)*100+'%';$('tgo').textContent=T_.end?'Pause':l<T_.len?'Continue':T_.mode==='Break'?'Start break':'Start 25 minutes';
+ document.title=T_.end?$('clock').textContent+' '+T_.mode:'CCNA coach'}
+const sound=()=>{try{ac=ac||new AudioContext();ac.resume()?.catch?.(()=>{})}catch{}};
+$('tgo').onclick=()=>{sound();if(T_.end)T_={...T_,left:Math.max(1,Math.ceil((T_.end-Date.now())/1000)),end:0};else T_={...T_,end:Date.now()+T_.left*1000};keep();tickT()};
+$('treset').onclick=()=>{T_={len:1500,left:1500,end:0,mode:'Focus'};keep();tickT()};
+$('tbreak').onclick=()=>{sound();T_={len:300,left:300,end:Date.now()+3e5,mode:'Break'};keep();tickT()};
+setInterval(tickT,500);
+
+/* ---------- Mentor ---------- */
+const CHIPS=['What should I do right now?','Adjust my plan from my mistakes.','I missed some days. Help me reset without piling up work.','Explain my weakest topic simply.','Quiz me with 5 questions on my weakest topic, one at a time.'];
+$('chips').innerHTML=CHIPS.map((c,i)=>`<button type="button" data-chip="${i}">${esc(c)}</button>`).join('');
+$('chips').onclick=e=>{const i=e.target.dataset.chip;if(i!=null)ask(CHIPS[i])};
+let sample=null,ctl=null;const undo={};
+function context(){const n=today(),c=misses(),up=DATES.filter(d=>d>=n),by={};
+ Object.values(S.mistakes).forEach(m=>{const k=m.topic||'~'+m.text;(by[k]=by[k]||{})[m.why]=(by[k][m.why]||0)+1});
+ return`You are the study mentor inside a CCNA 200-301 v1.1 coach page. The student is preparing for the exam on 2027-01-20.
+HOW TO ANSWER
+- Short plain sentences. Lead with the one thing to do next. At most 3 steps, then stop. Under 130 words unless asked to explain a topic.
+- Warm and honest, no hype, no guilt about missed work. Never pile missed tasks onto the next day: use catch-up days or drop them.
+- For maths, use a written subnet table and show each step. Never ask for mental arithmetic. Introduce few numbers at a time.
+- When explaining, use one concrete picture or example, then one check question.
+- Name lessons only by the Jeremy's IT Lab day numbers in TOPICS. Never invent a day number.
+- Write your own quiz questions. Never claim they are from Boson or the real exam. In a quiz, ask one question, wait, then explain the answer.
+- Boson Exams D and E are unseen. Keep them for 2027-01-03 and 2027-01-13, one try each, and never suggest opening them early.
+- If you are not sure of a networking fact, say so.
+TOOLS
+- change_day replaces the unticked tasks of one day from today to 2027-01-19. Use it when asked to change or adjust the plan, not for a plain question. Change as few days as needed, at most 4. Keep Exam D and E days, and keep catch-up days light. Work evenings are 18:30 to 20:00, at most 3 tasks. Free days (weekends, 1 Jan, 11 to 19 Jan) hold at most 6 tasks and about 4.5 hours, with long breaks. Flashcard tasks are kept automatically: do not send them.
+- set_topic rates a topic when the student says how they feel about it or a score shows it.
+- log_mistakes saves wrong answers the student lists.
+- After using a tool, say plainly what changed. Never say you changed something without the tool succeeding.
+STUDENT: ${S.profile.me?.text||'No profile saved.'}
+TODAY: ${n} (${WD[dt(n).getDay()]}), local time ${new Date().toTimeString().slice(0,5)}. Next catch-up day: ${nextCatch(n)||'none'}.
+TOPICS (id | name | area | JITL days | lab | rating | times missed):
+${TOPICS.map(t=>[t.id,t.name,AR[t.area],t.days.join(','),t.lab,S.topics[t.id]?.s||'not rated',c[t.id]||0].join(' | ')).join('\n')}
+MISTAKES BY TOPIC (D didn't know, M mixed up, R misread): ${Object.entries(by).map(([k,v])=>tname(k)+' '+JSON.stringify(v)).join('; ').slice(0,6000)||'none logged yet'}
+RECENT NOTES: ${Object.values(S.mistakes).filter(m=>m.note).slice(-15).map(m=>tname(m.topic||'~'+m.text)+': '+m.note).join(' / ')||'none'}
+BOSON SCORES: ${Object.values(S.scores).sort((a,b)=>a.date<b.date?-1:1).map(s=>`${s.exam} ${s.pct}% on ${s.date}`).join('; ')||'none'}. Boson pass is 82.5%.
+WAITING FROM EARLIER DAYS: ${waiting().map(t=>t.title+' ('+t.from+')').join('; ')||'nothing'}
+PLAN:
+${up.map(d=>`${d} ${WD[dt(d).getDay()]} [${focus(d)}] `+tasks(d).filter(t=>t.kind!=='flash').map(t=>`${t.time} ${t.mins}m ${t.title}${isDone(t)?' (DONE)':''}`).join('; ')).join('\n')}`}
+function tools(ch,un){return[
+ {name:'change_day',description:'Replace the unticked tasks of one study day. Returns the saved day. Ticked tasks and flashcards stay.',inputSchema:{type:'object',properties:{date:{type:'string',description:'YYYY-MM-DD'},focus:{type:'string',description:'Short day title, under 50 characters'},tasks:{type:'array',items:{type:'object',properties:{time:{type:'string',description:'HH:MM'},mins:{type:'number'},title:{type:'string',description:'Write lessons as "Day 26"'},first:{type:'string',description:'A tiny first step'}},required:['time','mins','title','first']}}},required:['date','focus','tasks']},
+  async execute(i,{signal}){const d=String(i.date);if(!PLAN[d]||d<today()||d>='2027-01-20')throw new Error('Date must be from today to 2027-01-19');if(!fresh.days||!fresh.ticks)throw new Error('Saved data is still loading');if(!Array.isArray(i.tasks)||!i.tasks.length||i.tasks.length>7)throw new Error('Send 1 to 7 tasks');
+   const isEx=base(d).some(t=>t.kind==='exam');if(isEx)throw new Error('Exam days are fixed');if(signal.aborted)return'stopped';
+   const old=S.days[d]||null,kept=base(d).filter(t=>t.kind==='flash'||S.ticks[d+'_'+t.id]);
+   const nw=i.tasks.map(t=>({id:'x'+uid(),time:String(t.time).slice(0,12),mins:Math.max(5,Math.min(120,Math.round(+t.mins)||25)),kind:'review',title:String(t.title).slice(0,160),first:String(t.first||'').slice(0,240)}));
+   if(!await save('days',d,{focus:String(i.focus).slice(0,70),tasks:sortT([...kept,...nw])}))throw new Error('Saving failed');
+   ch.push(nice(d)+': '+String(i.focus).slice(0,70));un.push(()=>save('days',d,old));return'Saved '+d}},
+ {name:'set_topic',description:'Rate one topic. Returns ok.',inputSchema:{type:'object',properties:{id:{type:'string'},rating:{type:'string',enum:['weak','shaky','solid']}},required:['id','rating']},
+  async execute(i){const id=String(i.id),r=String(i.rating);if(!T[id]||!RATE[r])throw new Error('Unknown topic id or rating');const old=S.topics[id]||null;if(!await save('topics',id,{s:r,at:new Date().toISOString()}))throw new Error('Saving failed');ch.push(T[id].name+' is now '+RATE[r].toLowerCase());un.push(()=>save('topics',id,old));return'ok'}},
+ {name:'log_mistakes',description:'Save wrong answers the student listed. Returns how many were saved.',inputSchema:{type:'object',properties:{exam:{type:'string',enum:['A','B','C','D','E','Practice']},items:{type:'array',items:{type:'object',properties:{topic:{type:'string',description:'topic id, or empty'},text:{type:'string'},why:{type:'string',enum:['D','M','R','?']},note:{type:'string'}},required:['text','why']}}},required:['exam','items']},
+  async execute(i){if(!db||dead)throw new Error('Storage is not available');const l=(Array.isArray(i.items)?i.items:[]).slice(0,80).map(x=>({topic:T[x.topic]?x.topic:match(String(x.text||''))||'',text:String(x.text||'').slice(0,200),why:WHY[x.why]?x.why:'?',note:String(x.note||'').slice(0,600)}));if(!l.length)throw new Error('No items');const r=await saveMany(l,String(i.exam||'Practice').slice(0,10));un.push(()=>wipe(r.ids));ch.push(r.ids.length+' mistakes logged');if(!r.ok)throw new Error('Only '+r.ids.length+' of '+l.length+' were saved');return r.ids.length+' saved'}}]}
+const ERR={rate_limited:'Too many messages for now. Wait a little and send it again.',session_expired:'Sign in to claude.ai again, then resend.',refused:"The mentor couldn't answer that. Try wording it differently.",empty_completion:'No answer came back. Try a shorter message.'};
+const GONE=['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'];
+function noMentor(){$('nomentor').hidden=false;$('aform').hidden=true;$('chips').hidden=true}
+async function ask(text){text=text.trim();if(!text||ctl)return false;
+ if(!sample){toast('The mentor is still loading. Try again in a moment.');return false}
+ if(!db||dead||!seen.chat){toast('Your saved progress is still loading. Try again in a moment.');return false}
+ ctl=new AbortController();live='';$('a-send').disabled=true;$('a-stop').hidden=false;
+ const at=new Date().toISOString(),hist=chatList().slice(-14).map(m=>({role:m.role,content:String(m.text||'').slice(0,5000)||'…'}));
+ save('chat',uid(),{role:'user',text,at});$('live')?.scrollIntoView({block:'nearest'});
+ const ch=[],un=[];let out='',bad='';
+ try{const lim=await sample.limits().catch(()=>null);
+  const r=await sample([{role:'user',content:context()},...hist,{role:'user',content:text}],{signal:ctl.signal,...(lim?.tools?{tools:tools(ch,un)}:{cache:false}),onText:({text})=>{live=text;const l=$('live');if(l)l.innerHTML=md(text)}});
+  out=r.text+(r.truncated?'\n\nThis answer was cut short. Ask me to continue.':'')}
+ catch(e){out=e?.text||'';if(GONE.includes(e?.code)){noMentor()}else if(e?.code!=='cancelled')bad=ERR[e?.code]||'The mentor lost its connection. Send your message again.'}
+ live=null;ctl=null;$('a-send').disabled=false;$('a-stop').hidden=true;
+ if(out||ch.length){const id=uid();if(un.length)undo[id]=un;await save('chat',id,{role:'assistant',text:out||'I made the changes below, but my answer was interrupted.',changes:ch,at:new Date().toISOString()})}
+ if(bad)toast(bad);draw();return true}
+$('aform').onsubmit=e=>{e.preventDefault();const b=$('a-text'),v=b.value;if(!v.trim()||ctl)return;b.value='';ask(v).then(ok=>{if(ok===false&&!b.value)b.value=v})};
+$('a-text').onkeydown=e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();$('aform').requestSubmit()}};
+$('a-stop').onclick=()=>ctl?.abort();
+let sure=0;$('a-clear').onclick=async()=>{const b=$('a-clear');if(!sure){sure=1;b.textContent='Tap again to delete the chat';setTimeout(()=>{sure=0;b.textContent='Clear chat'},4000);return}sure=0;b.textContent='Clear chat';for(const m of chatList())if(!await save('chat',m.id,null))break};
+
+/* ---------- Start ---------- */
+draw();tickT();
+let day=today();setInterval(()=>{if(today()!==day){day=today();sel=null;draw()}},30000);
+const note=(m)=>{$('status').hidden=!m;$('status').textContent=m||''};
+(async()=>{
+ const use=window.claude?.use;
+ if(!use){note("You're looking at a copy that can't save. Open the page on claude.ai to tick things off.");noMentor();return}
+ use('sample').then(s=>{sample=s;if(!s)noMentor()}).catch(noMentor);
+ db=await use('db').catch(()=>null);
+ if(!db){note("Your progress can't be saved in this view. Sign in to claude.ai and reopen the page.");return}
+ const slow=setTimeout(()=>note("Your saved progress can't be reached yet. Ticks may be out of date."),10000);
+ for(const c of COLS)db.collection(c).onSnapshot(s=>{
+  S[c]=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));seen[c]=1;if(!s.metadata.fromCache)fresh[c]=1;
+  if(COLS.every(k=>fresh[k])){clearTimeout(slow);if(!dead)note('')}
+  soon()},()=>{dead=true;clearTimeout(slow);note('Saving has stopped. Reload the page to carry on.')});
+})();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
