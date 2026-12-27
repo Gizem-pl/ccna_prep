@@ -1,6 +1,6 @@
 // Offline support: the newest version when online, the saved copy when offline or on a very slow connection.
 // Cache names start with "ccna-" because all the apps on this web address share one cache storage.
-const SHELL = 'ccna-shell-v1';
+const SHELL = 'ccna-shell-v2';
 const FONTS = 'ccna-fonts-v1';
 const FILES = ['./', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 

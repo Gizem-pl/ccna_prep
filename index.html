@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <title>CCNA coach</title>
-<meta name="claude:search" content="A day-by-day study coach for the Cisco CCNA 200-301 exam. Tick off timed tasks, run a 25-minute focus timer, rate topics, log practice-exam mistakes and scores, and ask a built-in mentor that can change the plan. The 24 study days are drawn as the ports of a network switch on a light blue band, and each port lights up when its day is done. Also: study planner, revision tracker, exam countdown, checklist.">
+<meta name="claude:search" content="A day-by-day study coach for the Cisco CCNA 200-301 exam. Tick off timed tasks, run a 25-minute focus timer, rate topics, log practice-exam mistakes and scores, and ask a built-in mentor that can change the plan. The 24 study days are drawn as the ports of a network switch on a soft sage band, and each port lights up when its day is done. Also: study planner, revision tracker, exam countdown, checklist.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#8fd3ee" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0d4358" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#dbe4da" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#26332c" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -16,11 +16,11 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1417);--ink:light-dark(#0c1a20,#e9f2f5);--soft:light-dark(#4a5a62,#a3b4bc);--line:light-dark(#d5dde0,#2b383e);--band:light-dark(#8fd3ee,#0d4358);--panel:light-dark(#eef7fa,#172126);--acc:light-dark(#c4005c,#ff77b0);--on:light-dark(#fff,#2b0014);--weak:light-dark(#b3261e,#ff9a90);--shaky:light-dark(#8a5a00,#f3c14b);--solid:light-dark(#0f7038,#63d892)}
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf6,#171b19);--ink:light-dark(#2b332e,#e3e8e2);--soft:light-dark(#5c675f,#a6b1a9);--line:light-dark(#dddfd7,#343c37);--band:light-dark(#dbe4da,#26332c);--panel:light-dark(#f1f3ec,#202623);--bar:light-dark(#b4c6b7,#48604f);--acc:light-dark(#4b6655,#a9c6b2);--on:light-dark(#ffffff,#16201a);--weak:light-dark(#875748,#dbae9f);--shaky:light-dark(#77643a,#d6c391);--solid:light-dark(#35695f,#8cc4b7)}
 /* iOS before 17.5 has no light-dark() */
 @supports not (color:light-dark(#000,#fff)){
-:root{--bg:#fff;--ink:#0c1a20;--soft:#4a5a62;--line:#d5dde0;--band:#8fd3ee;--panel:#eef7fa;--acc:#c4005c;--on:#fff;--weak:#b3261e;--shaky:#8a5a00;--solid:#0f7038}
-@media(prefers-color-scheme:dark){:root{--bg:#0e1417;--ink:#e9f2f5;--soft:#a3b4bc;--line:#2b383e;--band:#0d4358;--panel:#172126;--acc:#ff77b0;--on:#2b0014;--weak:#ff9a90;--shaky:#f3c14b;--solid:#63d892}}
+:root{--bg:#fbfaf6;--ink:#2b332e;--soft:#5c675f;--line:#dddfd7;--band:#dbe4da;--panel:#f1f3ec;--bar:#b4c6b7;--acc:#4b6655;--on:#ffffff;--weak:#875748;--shaky:#77643a;--solid:#35695f}
+@media(prefers-color-scheme:dark){:root{--bg:#171b19;--ink:#e3e8e2;--soft:#a6b1a9;--line:#343c37;--band:#26332c;--panel:#202623;--bar:#48604f;--acc:#a9c6b2;--on:#16201a;--weak:#dbae9f;--shaky:#d6c391;--solid:#8cc4b7}}
 }
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -43,15 +43,15 @@ input,select,textarea{width:100%;min-height:44px;padding:9px 11px;border:1.5px s
 textarea{resize:vertical}
 label{display:grid;gap:4px;font-weight:600;font-size:15px}
 /* switch */
-.sw{background:#263238;border-radius:8px;padding:14px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr)) 1.3fr;gap:8px 6px;color:#fff}
+.sw{background:#3e4a43;border-radius:8px;padding:14px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr)) 1.3fr;gap:8px 6px;color:#fff}
 .port{background:none;border:0;border-radius:4px;padding:2px;min-height:62px;color:#fff;display:grid;justify-items:center;align-content:start;gap:2px;font-size:15px;line-height:1.1}
 .port svg{width:100%;max-width:46px;display:block}
 .port[aria-current=date]{font-weight:700}
 .port.sel{outline:2px solid #fff}
-.port.exam{grid-column:13;grid-row:1/3;align-content:center;border-left:1px solid #56656d;border-radius:0;padding-left:8px}
+.port.exam{grid-column:13;grid-row:1/3;align-content:center;border-left:1px solid #66746b;border-radius:0;padding-left:8px}
 .key{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:10px;font-size:15px}
-.key i{display:inline-block;width:12px;height:8px;border-radius:2px;margin-right:6px;outline:1px solid #263238}
-@media(max-width:680px){.sw{grid-template-columns:repeat(8,minmax(0,1fr));padding:8px;gap:2px}.port{font-size:14px;padding:2px 0;min-height:56px}.port.exam br{display:none}body:not([data-v=today]) :is(.sw,.key){display:none}.band{padding-block:14px 16px}.top{margin-bottom:12px}.port.exam{grid-column:1/-1;grid-row:auto;border:0;border-top:1px solid #56656d;padding-top:8px;min-height:44px}.port.exam svg{display:none}}
+.key i{display:inline-block;width:12px;height:8px;border-radius:2px;margin-right:6px;outline:1px solid #3e4a43}
+@media(max-width:680px){.sw{grid-template-columns:repeat(8,minmax(0,1fr));padding:8px;gap:2px}.port{font-size:14px;padding:2px 0;min-height:56px}.port.exam br{display:none}body:not([data-v=today]) :is(.sw,.key){display:none}.band{padding-block:14px 16px}.top{margin-bottom:12px}.port.exam{grid-column:1/-1;grid-row:auto;border:0;border-top:1px solid #66746b;padding-top:8px;min-height:44px}.port.exam svg{display:none}}
 nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1.5px solid var(--line)}
 nav .wrap{display:flex;gap:0}
 nav a{padding:13px clamp(8px,2.4vw,18px);color:var(--ink);text-decoration:none;font-weight:600;border-bottom:4px solid transparent;font-size:clamp(14px,3.8vw,17px)}
@@ -88,7 +88,7 @@ details.day>div{padding:0 0 18px}
 .seg [aria-pressed=true]{color:var(--bg);background:var(--ink);border-color:var(--ink)}
 .seg [data-v=weak][aria-pressed=true]{background:var(--weak);border-color:var(--weak)}.seg [data-v=shaky][aria-pressed=true]{background:var(--shaky);border-color:var(--shaky)}.seg [data-v=solid][aria-pressed=true]{background:var(--solid);border-color:var(--solid)}
 .hb{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 3.2em;gap:10px;align-items:center;padding:5px 0}
-.hb .t{position:relative;height:20px;background:var(--panel)}.hb .t i{display:block;height:100%;background:var(--band)}.hb .t i.hot{background:var(--acc)}.hb .t u{position:absolute;top:-3px;bottom:-3px;left:82.5%;width:2px;background:var(--ink)}
+.hb .t{position:relative;height:20px;background:var(--panel)}.hb .t i{display:block;height:100%;background:var(--bar)}.hb .t i.hot{background:var(--acc)}.hb .t u{position:absolute;top:-3px;bottom:-3px;left:82.5%;width:2px;background:var(--ink)}
 .hb b{text-align:right;font-variant-numeric:tabular-nums}
 form{display:grid;gap:12px}.f3{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-items:end}
 .mk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:9px 0;border-top:1px solid var(--line)}
@@ -109,7 +109,7 @@ dialog{border:0;border-radius:12px;padding:22px;width:min(440px,calc(100vw - 32p
 <header class="band"><div class="wrap">
   <div class="top"><div><div class="name">CCNA coach</div><h1 id="count">CCNA exam</h1></div><p id="phase"></p></div>
   <div class="sw" id="sw" role="group" aria-label="Study days"></div>
-  <div class="key"><span><i style="background:#3fe07c"></i>Day finished</span><span><i style="background:#ffb02e"></i>Started</span><span><i style="background:#c4005c"></i>Pink plug: today</span></div>
+  <div class="key"><span><i style="background:#a3d0ac"></i>Day finished</span><span><i style="background:#d9b978"></i>Started</span><span><i style="background:#e6d9bd"></i>Cream plug: today</span></div>
 </div></header>
 <nav aria-label="Sections"><div class="wrap" id="tabs">
   <a href="#today">Today</a><a href="#plan">Plan</a><a href="#topics">Topics</a><a href="#results">Results</a><a href="#mentor">Mentor</a>
@@ -407,12 +407,12 @@ function later(k){const t=find(k);if(!t)return;const c=nextCatch(today());
 
 /* ---------- Drawing ---------- */
 const TICK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13l5 5L20 6"/></svg>';
-const jack=(led,plug)=>`<svg viewBox="0 0 40 34" aria-hidden="true"><rect x="1" y="7" width="38" height="26" rx="2" fill="#46545b"/><path d="M6 29V15h7v-3h14v3h7v14z" fill="#0a0f12"/>${plug?'<path d="M9 34V18h6v-3h10v3h6v16z" fill="#c4005c"/><path d="M15 15h10v5H15z" fill="#ff8fc0"/>':'<path d="M12 29v-6M16 29v-6M20 29v-6M24 29v-6M28 29v-6" stroke="#c9a03c" stroke-width="1.6"/>'}<rect x="3" y="0" width="14" height="5" rx="1.5" fill="${led}"/></svg>`;
+const jack=(led,plug)=>`<svg viewBox="0 0 40 34" aria-hidden="true"><rect x="1" y="7" width="38" height="26" rx="2" fill="#5d6b62"/><path d="M6 29V15h7v-3h14v3h7v14z" fill="#28302b"/>${plug?'<path d="M9 34V18h6v-3h10v3h6v16z" fill="#e6d9bd"/><path d="M15 15h10v5H15z" fill="#f6efdf"/>':'<path d="M12 29v-6M16 29v-6M20 29v-6M24 29v-6M28 29v-6" stroke="#8f9c92" stroke-width="1.6"/>'}<rect x="3" y="0" width="14" height="5" rx="1.5" fill="${led}"/></svg>`;
 function drawTop(){
  const n=today(),left=Math.round((dt(EXAM)-dt(n))/864e5);
  $('count').textContent=left>1?left+' days to go':left===1?'Exam tomorrow':left===0?'Exam day':'Exam done';
  $('phase').textContent=n<=EXAM?'Exam: '+nice(EXAM)+' 2027':'';
- $('sw').innerHTML=DATES.map(d=>{const[a,b]=prog(d),led=b&&a===b?'#3fe07c':a?'#ffb02e':'#0a0f12',x=dt(d);
+ $('sw').innerHTML=DATES.map(d=>{const[a,b]=prog(d),led=b&&a===b?'#a3d0ac':a?'#d9b978':'#28302b',x=dt(d);
   return`<button class="port${d===EXAM?' exam':''}${d===(sel||n)?' sel':''}" data-day="${d}"${d===n?' aria-current="date"':''} aria-label="${nice(d)}: ${esc(focus(d))}, ${a} of ${b} done">${jack(led,d===n)}<span>${d===EXAM?'Exam <br>20 Jan':x.getDate()+(d===DATES[0]||x.getDate()===1?' '+MO[x.getMonth()]:'')}</span></button>`}).join('');
 }
 const taskRow=(t,ro)=>`<li class="${isDone(t)?'done':''}"><button class="tick" data-tick="${esc(t.key)}" aria-pressed="${isDone(t)}" aria-label="${isDone(t)?'Untick':'Tick'}: ${esc(t.title)}"${seen.ticks?'':' disabled'}>${TICK}</button><div><span class="when">${esc(t.time)}, ${esc(t.mins)} min</span>${t.key.slice(0,10)!==ro?` <span class="muted small">from ${nice(t.from)}</span>`:''}<br><b>${linkDays(esc(t.title))}</b>${isDone(t)?'':`<br><span class="muted small">${linkDays(esc(t.first||''))}</span>`}</div>${isDone(t)?'':`<button class="x" data-later="${esc(t.key)}" aria-label="Not today: ${esc(t.title)}">Not today</button>`}</li>`;
@@ -438,7 +438,7 @@ function drawTopics(){const c=misses();$('topiclist').innerHTML=AR.map((ar,i)=>{
  return l.length?`<div class="sec"><h3>${ar}</h3>${l.map(t=>`<div class="topic"><div><strong>${esc(t.name)}</strong>${c[t.id]?` <span class="when">${c[t.id]} missed</span>`:''}<br><span class="small">${t.days.map(n=>`<a href="${yt(n)}">Day ${n}</a>`).join(', ')}. <span class="muted">Lab: ${esc(t.lab)}</span></span></div><div class="seg" role="group" aria-label="Rate ${esc(t.name)}">${Object.entries(RATE).map(([v,n])=>`<button data-rate="${t.id}" data-v="${v}" aria-pressed="${S.topics[t.id]?.s===v}">${n}</button>`).join('')}</div></div>`).join('')}</div>`:''}).join('')||'<p class="note" style="margin-top:18px">No topics match this filter.</p>'}
 function drawResults(){
  const sc=Object.entries(S.scores).sort((a,b)=>a[1].date<b[1].date?-1:1),cnt={};
- $('scores').innerHTML=sc.map(([id,s])=>{const n=cnt[s.exam]=(cnt[s.exam]||0)+1,p=Math.max(0,Math.min(100,+s.pct||0));return`<div class="hb"><span class="small"><strong>${esc(s.exam)}</strong> try ${n}, ${dt(s.date).getDate()} ${MO[dt(s.date).getMonth()]}</span><span class="t"><i class="${n===1?'hot':''}" style="width:${p}%"></i><u></u></span><b>${Math.round(p)}%</b></div>`}).join('')+(sc.length?'<p class="muted small">Pink bars are first tries.</p>':'<p class="muted">No scores saved yet.</p>');
+ $('scores').innerHTML=sc.map(([id,s])=>{const n=cnt[s.exam]=(cnt[s.exam]||0)+1,p=Math.max(0,Math.min(100,+s.pct||0));return`<div class="hb"><span class="small"><strong>${esc(s.exam)}</strong> try ${n}, ${dt(s.date).getDate()} ${MO[dt(s.date).getMonth()]}</span><span class="t"><i class="${n===1?'hot':''}" style="width:${p}%"></i><u></u></span><b>${Math.round(p)}%</b></div>`}).join('')+(sc.length?'<p class="muted small">Stronger bars are first tries.</p>':'<p class="muted">No scores saved yet.</p>');
  const ms=Object.entries(S.mistakes).sort((a,b)=>a[1].at<b[1].at?1:-1),c=Object.entries(misses()).sort((a,b)=>b[1]-a[1]),mx=c[0]?.[1]||1,w={};
  ms.forEach(([,m])=>w[m.why]=(w[m.why]||0)+1);
  $('summary').innerHTML=c.length?`<p style="margin-bottom:10px">${Object.entries(w).map(([k,n])=>`${WHY[k]||WHY['?']}: <strong>${n}</strong>`).join(', ')}</p>`+c.slice(0,10).map(([k,n],i)=>`<div class="hb"><span class="small">${esc(tname(k))}</span><span class="t"><i class="${i<3?'hot':''}" style="width:${n/mx*100}%"></i></span><b>${n}</b></div>`).join('')+'<div class="row" style="margin-top:14px"><button class="go" data-adjust>Adjust my plan from this</button></div>':'<p class="muted">Paste your wrong answers and your weakest topics will show here.</p>';
