@@ -206,13 +206,14 @@ const ev=(w,wf,l,lf,q)=>[FW,
  {id:'q',time:'19:40',mins:20,kind:'quiz',title:'10 questions: '+q,first:'Use Exams A to C only. Say what each question asks before you read the options.'},FB];
 const full=(...a)=>[...a.map(([time,mins,kind,title,first],i)=>({id:'s'+i,time,mins,kind,title,first})),FB];
 const PLAN={
-'2026-12-27':{f:'Find the real gaps',t:full(
- ['Round 1',25,'review','Sort the 27 wrong answers from Exam B','Open the 14 November attempt, then Question Review. Write only a topic and D, M or R.'],
- ['Round 2',25,'review','Sort the 25 wrong answers from Exam C','Same again. Do not re-study anything yet.'],
- ['Then',5,'review','Paste both lists into Results','Open the Results tab and use "Add many at once".'],
- ['Then',5,'review','Ask the mentor to check your plan','Open Mentor and tap "Adjust my plan from my mistakes".'])},
-'2026-12-28':{f:'QoS 1: marking, PoE, voice VLAN',t:ev('QoS part 1, Day 46','Open the video at 1.5x. Write one line: what problem does QoS solve?','Voice VLAN lab from Day 46','Open Packet Tracer and place one switch, one IP phone and one PC.','QoS')},
-'2026-12-29':{f:'QoS 2: queues, shaping, policing',t:ev('QoS part 2, Day 47','Draw two boxes: shaping holds traffic back, policing drops it.','QoS marking lab from Day 47','Open the lab file and find the router interface facing the WAN.','QoS')},
+'2026-12-27':{f:'QoS, then Exam B',big:1,t:[
+ {id:'q1',time:'12:00',mins:30,kind:'watch',title:'QoS part 1, Day 46',first:'Open the video at 1.5x. Write one line: what problem does QoS solve?'},
+ {id:'q2',time:'12:35',mins:30,kind:'watch',title:'QoS part 2, Day 47',first:'Draw two boxes: shaping holds traffic back, policing drops it.'},
+ {id:'b1',time:'14:00',mins:120,kind:'exam',title:'Boson Exam B in simulation mode',first:'Eat first. Phone away. Write your subnet table before question 1.'},
+ {id:'b2',time:'16:00',mins:5,kind:'review',title:'Save your Exam B score in Results',first:'Then take a proper break before reviewing.'},
+ {id:'b3',time:'17:00',mins:45,kind:'review',title:'Sort your wrong answers from Exam B',first:'Write only a topic and D, M or R for each. Paste the list into Results.'},FB]},
+'2026-12-28':{f:'QoS labs: voice VLAN and marking',t:ev('Voice VLAN lab from Day 46','Open Packet Tracer and place one switch, one IP phone and one PC.','QoS marking lab from Day 47','Open the lab file and find the router interface facing the WAN.','QoS').map(t=>t.id==='w'?{...t,kind:'lab'}:t)},
+'2026-12-29':{f:'Exam C mistakes, then your worst Exam B topic',t:ev('Sort the 25 wrong answers from Exam C','Write only a topic and D, M or R. Paste the list into Results.','The lab for your worst Exam B topic','Open Topics and pick the one with the most misses.','that topic').map(t=>t.id==='w'?{...t,kind:'review'}:t)},
 '2026-12-30':{f:'DHCP server and relay',t:ev('DHCP, Day 39','Write the four letters D O R A in a column.','DHCP server, then relay, Day 39','Exclude the router address first, then make the pool.','DHCP')},
 '2026-12-31':{f:'NTP and DNS',t:ev('NTP, Day 37, then the DNS lookup part of Day 38','Write: a lower stratum is closer to the real clock.','One NTP lab and one DNS lab','Set the clock on one router, then make it the NTP master.','NTP and DNS')},
 '2027-01-01':{f:'Wi-Fi all day',t:full(
