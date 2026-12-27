@@ -5,9 +5,23 @@
 <title>CCNA coach</title>
 <meta name="claude:search" content="A day-by-day study coach for the Cisco CCNA 200-301 exam. Tick off timed tasks, run a 25-minute focus timer, rate topics, log practice-exam mistakes and scores, and ask a built-in mentor that can change the plan. The 24 study days are drawn as the ports of a network switch on a light blue band, and each port lights up when its day is done. Also: study planner, revision tracker, exam countdown, checklist.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#8fd3ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d4358" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="CCNA coach">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0e1417);--ink:light-dark(#0c1a20,#e9f2f5);--soft:light-dark(#4a5a62,#a3b4bc);--line:light-dark(#d5dde0,#2b383e);--band:light-dark(#8fd3ee,#0d4358);--panel:light-dark(#eef7fa,#172126);--acc:light-dark(#c4005c,#ff77b0);--on:light-dark(#fff,#2b0014);--weak:light-dark(#b3261e,#ff9a90);--shaky:light-dark(#8a5a00,#f3c14b);--solid:light-dark(#0f7038,#63d892)}
+/* iOS before 17.5 has no light-dark() */
+@supports not (color:light-dark(#000,#fff)){
+:root{--bg:#fff;--ink:#0c1a20;--soft:#4a5a62;--line:#d5dde0;--band:#8fd3ee;--panel:#eef7fa;--acc:#c4005c;--on:#fff;--weak:#b3261e;--shaky:#8a5a00;--solid:#0f7038}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1417;--ink:#e9f2f5;--soft:#a3b4bc;--line:#2b383e;--band:#0d4358;--panel:#172126;--acc:#ff77b0;--on:#2b0014;--weak:#ff9a90;--shaky:#f3c14b;--solid:#63d892}}
+}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
@@ -56,7 +70,7 @@ ul.tasks{list-style:none;margin:12px 0 0;padding:0}
 ul.tasks li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-top:1px solid var(--line);align-items:start}
 ul.tasks li.gym{grid-template-columns:44px minmax(0,1fr);color:var(--soft)}
 .tick{width:44px;height:44px;padding:0;border:2.5px solid var(--ink);border-radius:8px;display:grid;place-items:center}
-.tick svg{width:26px;visibility:hidden}.tick[aria-pressed=true]{background:var(--solid);border-color:var(--solid);color:light-dark(#fff,#06210f)}.tick[aria-pressed=true] svg{visibility:visible}
+.tick svg{width:26px;visibility:hidden}.tick[aria-pressed=true]{background:var(--solid);border-color:var(--solid);color:var(--bg)}.tick[aria-pressed=true] svg{visibility:visible}
 .done b{font-weight:500;color:var(--soft);text-decoration:line-through}
 .when{font-weight:700;color:var(--acc);font-size:15px}
 .x{border:0;background:none;padding:8px;font-size:15px;color:var(--soft);text-decoration:underline}
@@ -150,9 +164,11 @@ dialog{border:0;border-radius:12px;padding:22px;width:min(440px,calc(100vw - 32p
         <div id="mlist" style="margin-top:20px"></div>
       </div>
     </div>
+    <div class="sec" id="data" hidden><h2>Your saved data</h2><p class="muted small">Everything is saved on this device only. Save a backup once a week.</p>
+      <div class="row" style="margin-top:12px"><button id="d-save">Save a backup</button><button id="d-load">Restore a backup</button><input type="file" id="d-file" accept=".json,application/json" hidden></div></div>
   </section>
 
-  <section id="v-mentor" hidden><h2>Mentor</h2><p class="muted">Knows your plan, topics, scores and mistakes. It can change your plan, and you can undo it.</p>
+  <section id="v-mentor" hidden><h2>Mentor</h2><p class="muted" id="mintro">Knows your plan, topics, scores and mistakes. It can change your plan, and you can undo it.</p>
     <div id="chat" aria-live="polite"></div>
     <div class="chips" id="chips"></div>
     <form class="ask" id="aform" style="margin-top:14px"><label for="a-text">Your message</label><textarea id="a-text" rows="2" maxlength="8000" placeholder="I got 55% on OSPF. DR and BDR confuse me."></textarea>
@@ -352,6 +368,28 @@ async function save(c,id,data){
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 let tt;function toast(m,undo){const t=$('toast'),b=t.lastElementChild;t.firstElementChild.textContent=m;b.hidden=!undo;b.onclick=()=>{t.hidden=true;undo?.()};t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,undo?8000:4500)}
 
+/* ---------- Saving on this device, when the page runs outside claude.ai ---------- */
+const LK='ccna-data';
+function localDb(){
+ const read=()=>JSON.parse(localStorage.getItem(LK)||'{}'),subs={};
+ const tell=c=>{const l=Object.entries(read()[c]||{}).map(([id,d])=>({id,data:()=>d}));subs[c]?.({docs:l,metadata:{fromCache:false}})};
+ const put=(p,v)=>{const i=p.indexOf('/'),c=p.slice(0,i),id=p.slice(i+1),a=read();a[c]=a[c]||{};if(v)a[c][id]=v;else delete a[c][id];localStorage.setItem(LK,JSON.stringify(a));tell(c)};
+ addEventListener('storage',e=>{if(e.key===LK)COLS.forEach(tell)});
+ return{local:true,read,doc:p=>({set:async v=>put(p,v),delete:async()=>put(p,null)}),
+  collection:c=>({onSnapshot(f){subs[c]=f;tell(c)}}),
+  replace(a){localStorage.setItem(LK,JSON.stringify(a));COLS.forEach(tell)}}}
+const isMap=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+function readBackup(t){const b=JSON.parse(t);if(b?.app!=='ccna-coach'||!isMap(b.data))throw new Error('Not a coach backup');
+ const o={};for(const c of COLS){const m=b.data[c]||{};if(!isMap(m)||!Object.values(m).every(isMap))throw new Error('Damaged backup');o[c]=m}return o}
+async function saveBackup(){
+ const f=new File([JSON.stringify({app:'ccna-coach',at:new Date().toISOString(),data:db.read()},null,1)],'ccna-backup-'+iso(new Date())+'.json',{type:'application/json'});
+ if(navigator.canShare?.({files:[f]})&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({files:[f]})}catch(e){if(e?.name!=='AbortError')toast('The backup was not saved. Try again.')}return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+$('d-save').onclick=saveBackup;
+$('d-load').onclick=()=>$('d-file').click();
+$('d-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{const n=readBackup(await f.text()),old=db.read();db.replace(n);toast('Backup restored.',()=>db.replace(old))}catch{toast("That file isn't a coach backup. Nothing was changed.")}};
+
 /* ---------- Plan logic ---------- */
 const base=d=>S.days[d]?.tasks||PLAN[d]?.t||[];
 const focus=d=>S.days[d]?.focus||PLAN[d]?.f||'';
@@ -410,7 +448,7 @@ function md(s){const inl=x=>esc(x).replace(/`([^`]+)`/g,'<code>$1</code>').repla
  return s.split(/```[^\n]*\n?/).map((b,i)=>{if(i%2)return'<pre>'+esc(b.trimEnd())+'</pre>';let o='',ul=0;for(const l of b.split('\n')){const m=l.match(/^\s*(?:[-*]|\d+[.)])\s+(.*)/);if(m){if(!ul){o+='<ul>';ul=1}o+='<li>'+inl(m[1])+'</li>'}else{if(ul){o+='</ul>';ul=0}if(l.trim())o+='<p>'+inl(l.replace(/^#+\s*/,''))+'</p>'}}return o+(ul?'</ul>':'')}).join('')}
 const chatList=()=>Object.entries(S.chat).map(([id,m])=>({id,...m})).sort((a,b)=>a.at<b.at?-1:1);
 let live=null;
-function drawChat(){const l=chatList().slice(-60);
+function drawChat(){if(db?.local){$('chat').innerHTML='';return}const l=chatList().slice(-60);
  $('chat').innerHTML=(l.length||live?'':`<div class="msg"><p>Tell me a score, a topic that confuses you, or how today went. I'll tell you what to watch, what to lab and what to skip.</p></div>`)+l.map(m=>m.role==='user'?`<div class="msg user">${esc(m.text)}</div>`:`<div class="msg">${md(m.text)}${m.changes?.length?`<div class="chg"><strong>Changed:</strong> ${m.changes.map(esc).join('; ')}${undo[m.id]?` <button class="x" data-undo="${m.id}">Undo</button>`:''}</div>`:''}</div>`).join('')+(live!==null?`<div class="msg" id="live">${live?md(live):'<p class="muted">Thinking…</p>'}</div>`:'')}
 const VIEWS=['today','plan','topics','results','mentor'];
 const view=()=>{const h=location.hash.slice(1);return VIEWS.includes(h)?h:'today'};
@@ -522,7 +560,12 @@ function tools(ch,un){return[
 const ERR={rate_limited:'Too many messages for now. Wait a little and send it again.',session_expired:'Sign in to claude.ai again, then resend.',refused:"The mentor couldn't answer that. Try wording it differently.",empty_completion:'No answer came back. Try a shorter message.'};
 const GONE=['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'];
 function noMentor(){$('nomentor').hidden=false;$('aform').hidden=true;$('chips').hidden=true}
+// Outside claude.ai the page can't reach Claude, so it copies the question with the study data to paste there.
+async function copyAsk(text){
+ const t=context().replace(/TOOLS\n[\s\S]*?\nSTUDENT:/,'You cannot change the plan yourself. Say exactly which tasks to add or skip, and on which day.\nSTUDENT:')+'\n\nMY QUESTION: '+text;
+ try{await navigator.clipboard.writeText(t);toast('Copied. Open the Claude app and paste.');return true}catch{toast('Copying was blocked. Tap the button again.');return false}}
 async function ask(text){text=text.trim();if(!text||ctl)return false;
+ if(db?.local)return copyAsk(text);
  if(!sample){toast('The mentor is still loading. Try again in a moment.');return false}
  if(!db||dead||!seen.chat){toast('Your saved progress is still loading. Try again in a moment.');return false}
  ctl=new AbortController();live='';$('a-send').disabled=true;$('a-stop').hidden=false;
@@ -547,9 +590,16 @@ let day=today();setInterval(()=>{if(today()!==day){day=today();sel=null;draw()}}
 const note=(m)=>{$('status').hidden=!m;$('status').textContent=m||''};
 (async()=>{
  const use=window.claude?.use;
- if(!use){note("You're looking at a copy that can't save. Open the page on claude.ai to tick things off.");noMentor();return}
- use('sample').then(s=>{sample=s;if(!s)noMentor()}).catch(noMentor);
- db=await use('db').catch(()=>null);
+ if(!use){
+  try{localStorage.setItem('ccna-test','1');localStorage.removeItem('ccna-test');db=localDb();db.read()}catch{db=null;note("This browser isn't letting the page save. Turn off private browsing and reload.");noMentor();return}
+  $('data').hidden=false;$('a-send').textContent='Copy for Claude';$('a-clear').hidden=true;
+  $('mintro').textContent='Tap a question or write your own. It gets copied with your plan, scores and mistakes. Then paste it into the Claude app.';
+  navigator.storage?.persist?.().catch(()=>{});
+  if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+ }else{
+  use('sample').then(s=>{sample=s;if(!s)noMentor()}).catch(noMentor);
+  db=await use('db').catch(()=>null);
+ }
  if(!db){note("Your progress can't be saved in this view. Sign in to claude.ai and reopen the page.");return}
  const slow=setTimeout(()=>note("Your saved progress can't be reached yet. Ticks may be out of date."),10000);
  for(const c of COLS)db.collection(c).onSnapshot(s=>{
